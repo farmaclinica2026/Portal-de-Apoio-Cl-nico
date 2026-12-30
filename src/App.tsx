@@ -31,7 +31,9 @@ import {
   FileText,
   ShieldAlert,
   AlertTriangle,
-  XCircle
+  XCircle,
+  Snowflake,
+  Sun
 } from 'lucide-react';
 
 import { AnimatePresence, motion } from 'motion/react';
@@ -42,10 +44,10 @@ import CalculadorasModulo from './components/CalculadorasModulo';
 
 const getViaDescription = (via: string) => {
   switch (via.toUpperCase()) {
-    case 'EV': return 'endovenoso';
+    case 'EV': return 'endovenosa';
     case 'IM': return 'intramuscular';
-    case 'SC': return 'subcutâneo';
-    case 'INAL': return 'inalatório';
+    case 'SC': return 'subcutânea';
+    case 'INAL': return 'inalatória';
     case 'ITC': return 'intratecal';
     case 'VO': return 'via oral';
     case 'VR': return 'via retal';
@@ -320,11 +322,11 @@ export default function App() {
                 <p className="text-sky-100/90 text-sm font-medium tracking-wide flex items-center gap-1.5 mt-0.5">
                   <Activity className="w-4 h-4 text-emerald-400 inline shrink-0" />
                   {currentView === 'home' 
-                    ? 'Sistemas integrados de apoio à prática clínica e farmácia — ISCAL' 
+                    ? 'Sistemas integrados de apoio à prática clínica e farmácia' 
                     : currentView === 'sonda' 
-                      ? 'Recomendações técnicas para preparo e administração enteral — ISCAL'
+                      ? 'Recomendações técnicas para preparo e administração enteral'
                       : currentView === 'calculadoras'
-                        ? 'Calculadoras clínicas de risco e inteligência de aprazamento de fármacos — ISCAL'
+                        ? 'Calculadoras clínicas de risco e inteligência de aprazamento de fármacos'
                         : 'Guia Clínico de Diluição, Estabilidade e Administração Hospitalar'}
                 </p>
               </div>
@@ -361,7 +363,7 @@ export default function App() {
                     id: 'manual',
                     title: 'Injetáveis',
                     subtitle: 'Manual de Diluição & Vias',
-                    desc: 'Diretrizes de estabilidade, fluidos de diluição compatíveis, tempo ideal de infusão e reconstitution de medicamentos injetáveis adultos.',
+                    desc: 'Diretrizes de estabilidade, fluidos de diluição compatíveis, tempo ideal de infusão e reconstituição de medicamentos injetáveis adultos.',
                     icon: BookOpen,
                     available: true,
                     tag: 'Disponível',
@@ -381,7 +383,7 @@ export default function App() {
                     id: 'calculadoras',
                     title: 'Calculadoras',
                     subtitle: 'Escores & Aprazamento',
-                    desc: 'Ferramenta de aprazamento de antimicrobianos contra conflitos e Escore de Pádua para avaliação de risco de TEV.',
+                    desc: 'Aprazamento de antimicrobianos contra conflitos e Gravidade do TEP agudo (AHA/ACC 2026).',
                     icon: Clock,
                     available: true,
                     tag: 'Disponível',
@@ -589,9 +591,44 @@ export default function App() {
                             )}
                           </div>
 
-                          <p className="text-xs text-slate-500 font-medium italic mb-4 leading-relaxed">
+                          {med.classeFarmacologica && (
+                            <p className="text-[11px] text-indigo-700 font-semibold mb-1.5 leading-snug">
+                              {med.classeFarmacologica}
+                            </p>
+                          )}
+
+                          <p className="text-xs text-slate-500 font-medium italic mb-3 leading-relaxed">
                             {med.forma}
                           </p>
+
+                          {(med.altaVigilancia || med.termolabil || med.vesicante || med.fotossensivel) && (
+                            <div className="flex flex-wrap gap-1.5 mb-3">
+                              {med.altaVigilancia && (
+                                <span className="bg-red-50 text-red-700 border border-red-200 text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider inline-flex items-center gap-1">
+                                  <AlertTriangle className="w-3 h-3" />
+                                  Alta Vigilância
+                                </span>
+                              )}
+                              {med.vesicante && (
+                                <span className="bg-orange-50 text-orange-700 border border-orange-200 text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider inline-flex items-center gap-1">
+                                  <ShieldAlert className="w-3 h-3" />
+                                  Vesicante
+                                </span>
+                              )}
+                              {med.fotossensivel && (
+                                <span className="bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider inline-flex items-center gap-1">
+                                  <Sun className="w-3 h-3" />
+                                  Fotossensível
+                                </span>
+                              )}
+                              {med.termolabil && (
+                                <span className="bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider inline-flex items-center gap-1">
+                                  <Snowflake className="w-3 h-3" />
+                                  Termolábil
+                                </span>
+                              )}
+                            </div>
+                          )}
 
                           {/* Action badges for vias */}
                           <div className="flex flex-wrap gap-1.5 mb-5">
@@ -649,7 +686,7 @@ export default function App() {
                             <button
                               onClick={() => handleDeleteMed(med.id, med.nome)}
                               className="text-slate-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 transition-colors"
-                              title="Remover Medicamento de Local"
+                              title="Remover Medicamento Local"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -731,12 +768,13 @@ export default function App() {
               <Info className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
               <div>
                 <strong className="font-extrabold uppercase tracking-wider block mb-1 text-[#0c3366]">
-                  Protocolo Geral de Preparo via Sonda (ISCAL)
+                  Protocolo Geral de Preparo via Sonda
                 </strong>
                 <ul className="list-disc list-inside space-y-1 text-slate-700">
                   <li><strong>Trituração:</strong> Triturar um comprimido por vez até virar pó fino. Nunca misturar os fármacos no mesmo copo de preparo.</li>
                   <li><strong>Diluição:</strong> Diluir completamente o pó em 15 a 30 mL de Água Destilada ou deionizada antes de aplicar.</li>
                   <li><strong>Lavagem de Segurança:</strong> Lavar a sonda enteral com 20 mL de água purificada imediatamente antes e após administrar qualquer medicamento oral.</li>
+                  <li><strong>Destaque em rosa:</strong> Os cards destacados em <span className="font-bold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200">rosa</span> indicam medicamentos <strong>contraindicados</strong> para administração via sonda (atualizado conforme <strong>SFARM-MAN-DSF-0004-V02</strong> — Abacavir a Zolpidem).</li>
                 </ul>
               </div>
             </div>
@@ -799,7 +837,11 @@ export default function App() {
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.95 }}
                         transition={{ duration: 0.2 }}
-                        className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-slate-350 transition-all flex flex-col justify-between overflow-hidden relative animate-fade-in"
+                        className={`rounded-2xl border shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden relative animate-fade-in ${
+                          med.sonda === 'Não'
+                            ? 'bg-rose-50/60 border-rose-200 hover:border-rose-300'
+                            : 'bg-white border-slate-200 hover:border-slate-300'
+                        }`}
                         id={`card_sonda_${med.id}`}
                       >
                         <div className="p-5 flex-1 flex flex-col">
@@ -818,20 +860,24 @@ export default function App() {
                             <span className="text-[11px] text-slate-500 font-medium italic">
                               {med.forma}
                             </span>
-                            <span className="text-slate-300">•</span>
-                            <span className="text-[11px] text-blue-600 font-bold bg-blue-50 px-2 py-0.5 rounded-md">
-                              Ref: {med.comercial}
-                            </span>
+                            {med.comercial && med.comercial !== '-' && (
+                              <>
+                                <span className="text-slate-300">•</span>
+                                <span className="text-[11px] text-blue-600 font-bold bg-blue-50 px-2 py-0.5 rounded-md">
+                                  Ref: {med.comercial}
+                                </span>
+                              </>
+                            )}
                           </div>
 
                           {/* Guidelines details */}
-                          <div className="space-y-3.5 pt-3 border-t border-slate-100 flex-1">
+                          <div className={`space-y-3.5 pt-3 border-t flex-1 ${med.sonda === 'Não' ? 'border-rose-200/70' : 'border-slate-100'}`}>
                             
                             {med.preparoComprimido !== 'X' && (
                               <div className="text-[13px] leading-relaxed">
                                 <span className="font-bold text-slate-700 flex items-center gap-1.5 text-xs uppercase tracking-wide">
-                                  <span className="w-2 h-2 rounded-full bg-indigo-500"></span>
-                                  Preparo de Comprimidos:
+                                  <span className={`w-2 h-2 rounded-full ${med.sonda === 'Não' ? 'bg-rose-500' : 'bg-indigo-500'}`}></span>
+                                  {med.sonda === 'Não' ? 'Motivo / Orientação:' : 'Preparo de Comprimidos:'}
                                 </span>
                                 <p className="text-slate-600 pl-3.5 text-[12.5px] leading-snug mt-0.5 font-medium">{med.preparoComprimido}</p>
                               </div>
@@ -840,8 +886,8 @@ export default function App() {
                             {med.preparoLiquido !== 'X' && (
                               <div className="text-[13px] leading-relaxed">
                                 <span className="font-bold text-slate-700 flex items-center gap-1.5 text-xs uppercase tracking-wide">
-                                  <span className="w-2 h-2 rounded-full bg-sky-500"></span>
-                                  Preparo de Líquidos:
+                                  <span className={`w-2 h-2 rounded-full ${med.sonda === 'Não' ? 'bg-rose-500' : 'bg-sky-500'}`}></span>
+                                  {med.sonda === 'Não' ? 'Motivo / Orientação:' : 'Preparo de Líquidos:'}
                                 </span>
                                 <p className="text-slate-600 pl-3.5 text-[12.5px] leading-snug mt-0.5 font-medium">{med.preparoLiquido}</p>
                               </div>
@@ -935,9 +981,42 @@ export default function App() {
                       <h3 className="text-xl sm:text-2xl font-black tracking-tight uppercase leading-snug">
                         {selectedMed.nome}
                       </h3>
+                      {selectedMed.classeFarmacologica && (
+                        <p className="text-sky-100 text-xs font-semibold mt-0.5">
+                          {selectedMed.classeFarmacologica}
+                        </p>
+                      )}
                       <p className="text-blue-100 text-xs mt-1 italic font-medium">
                         {selectedMed.forma}
                       </p>
+                      {(selectedMed.altaVigilancia || selectedMed.termolabil || selectedMed.vesicante || selectedMed.fotossensivel) && (
+                        <div className="flex flex-wrap gap-2 mt-3">
+                          {selectedMed.altaVigilancia && (
+                            <span className="bg-red-600/90 text-white border border-red-300/60 text-[10px] font-black px-2.5 py-1 rounded-md uppercase tracking-wider inline-flex items-center gap-1.5">
+                              <AlertTriangle className="w-3.5 h-3.5" />
+                              Medicamento de Alta Vigilância
+                            </span>
+                          )}
+                          {selectedMed.vesicante && (
+                            <span className="bg-orange-500/90 text-white border border-orange-200/60 text-[10px] font-black px-2.5 py-1 rounded-md uppercase tracking-wider inline-flex items-center gap-1.5">
+                              <ShieldAlert className="w-3.5 h-3.5" />
+                              Medicamento Vesicante
+                            </span>
+                          )}
+                          {selectedMed.fotossensivel && (
+                            <span className="bg-amber-400/90 text-amber-950 border border-amber-200/80 text-[10px] font-black px-2.5 py-1 rounded-md uppercase tracking-wider inline-flex items-center gap-1.5">
+                              <Sun className="w-3.5 h-3.5" />
+                              Fotossensível
+                            </span>
+                          )}
+                          {selectedMed.termolabil && (
+                            <span className="bg-sky-500/30 text-sky-50 border border-sky-200/60 text-[10px] font-black px-2.5 py-1 rounded-md uppercase tracking-wider inline-flex items-center gap-1.5">
+                              <Snowflake className="w-3.5 h-3.5" />
+                              Medicamento Termolábil
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
                     <button
                       onClick={() => setSelectedMed(null)}
@@ -977,6 +1056,11 @@ export default function App() {
                           );
                         })}
                       </div>
+                      {selectedMed.viasDetalhe && (
+                        <p className="text-slate-600 text-xs mt-2.5 whitespace-pre-line leading-relaxed">
+                          {selectedMed.viasDetalhe}
+                        </p>
+                      )}
                     </div>
 
                   </div>
@@ -1003,7 +1087,7 @@ export default function App() {
                       </div>
                       <div className="col-span-11">
                         <span className="font-bold text-slate-800 block text-xs uppercase tracking-wider">
-                          Reconstituição (Preparo inicial do Liofilizado)
+                          Reconstituição (Preparo Inicial do Liofilizado)
                         </span>
                         <p className="text-slate-600 text-[13px] mt-0.5 whitespace-pre-line">{selectedMed.reconstituicao}</p>
                       </div>
@@ -1016,9 +1100,32 @@ export default function App() {
                       </div>
                       <div className="col-span-11">
                         <span className="font-bold text-slate-800 block text-xs uppercase tracking-wider">
-                          Diluição Recomendada e Fluídos Compatíveis
+                          Diluição Recomendada e Fluidos Compatíveis
                         </span>
                         <p className="text-slate-600 text-[13px] mt-0.5 font-medium whitespace-pre-line">{selectedMed.diluicao}</p>
+                        {selectedMed.exemploDiluicao && (
+                          <div className="mt-3 rounded-xl border border-slate-200 overflow-hidden bg-slate-50/70">
+                            <div className="px-3 py-2 bg-slate-100 border-b border-slate-200 text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                              {selectedMed.exemploDiluicao.titulo}
+                            </div>
+                            <table className="w-full text-xs">
+                              <thead>
+                                <tr className="border-b border-slate-200 text-slate-500">
+                                  <th className="text-left font-bold px-3 py-1.5">Componente</th>
+                                  <th className="text-left font-bold px-3 py-1.5">Quantidade</th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-slate-200/70 text-slate-700">
+                                {selectedMed.exemploDiluicao.linhas.map((linha) => (
+                                  <tr key={linha.componente}>
+                                    <td className="px-3 py-1.5 font-medium">{linha.componente}</td>
+                                    <td className="px-3 py-1.5 font-mono text-slate-800">{linha.quantidade}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -1045,6 +1152,45 @@ export default function App() {
                           Estabilidade Química do Preparo
                         </span>
                         <p className="text-slate-600 text-[13px] mt-0.5 whitespace-pre-line">{selectedMed.estabilidade}</p>
+                        {selectedMed.tabelaEstabilidade && (
+                          <div className="mt-3 rounded-xl border border-slate-200 overflow-hidden bg-slate-50/70">
+                            <div className="px-3 py-2 bg-slate-100 border-b border-slate-200 text-[11px] font-bold text-slate-700">
+                              {selectedMed.tabelaEstabilidade.titulo}
+                            </div>
+                            <div className="overflow-x-auto">
+                              <table className="w-full text-xs">
+                                <thead>
+                                  <tr className="border-b border-slate-200 text-slate-500">
+                                    {selectedMed.tabelaEstabilidade.colunas.map((col) => (
+                                      <th key={col} className="text-left font-bold px-3 py-1.5 whitespace-nowrap">
+                                        {col}
+                                      </th>
+                                    ))}
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-200/70 text-slate-700">
+                                  {selectedMed.tabelaEstabilidade.linhas.map((linha) => (
+                                    <tr key={linha[0]}>
+                                      {linha.map((cell, idx) => (
+                                        <td
+                                          key={idx}
+                                          className={`px-3 py-1.5 ${idx === 0 ? 'font-medium' : 'font-mono text-slate-800 whitespace-nowrap'}`}
+                                        >
+                                          {cell}
+                                        </td>
+                                      ))}
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                            {selectedMed.tabelaEstabilidade.rodape && (
+                              <p className="px-3 py-2 text-[11px] text-slate-500 border-t border-slate-200/70 leading-relaxed bg-white/60">
+                                {selectedMed.tabelaEstabilidade.rodape}
+                              </p>
+                            )}
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -1057,6 +1203,51 @@ export default function App() {
                             Notas Clínicas e Contraindicações Importantes:
                           </strong>
                           <div className="whitespace-pre-line mt-1">{selectedMed.observacoes}</div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Pharmacokinetic Monitoring (AUC) section */}
+                    {selectedMed.secaoMonitorizacao && (
+                      <div className="rounded-2xl border border-indigo-200 bg-indigo-50/40 overflow-hidden mt-4">
+                        <div className="px-4 py-3 bg-indigo-100/70 border-b border-indigo-200 flex items-center gap-2">
+                          <Activity className="w-4 h-4 text-indigo-700 shrink-0" />
+                          <span className="font-bold text-xs uppercase tracking-wider text-indigo-950">
+                            {selectedMed.secaoMonitorizacao.titulo}
+                          </span>
+                        </div>
+                        <div className="p-4 space-y-3">
+                          <p className="text-xs text-slate-700 leading-relaxed">
+                            {selectedMed.secaoMonitorizacao.descricao}
+                          </p>
+                          <div className="rounded-xl border border-indigo-200/70 overflow-hidden bg-white">
+                            <div className="overflow-x-auto">
+                              <table className="w-full text-xs">
+                                <thead>
+                                  <tr className="border-b border-indigo-100 bg-slate-50 text-slate-600">
+                                    {selectedMed.secaoMonitorizacao.colunas.map((col) => (
+                                      <th key={col} className="text-left font-bold px-3 py-2">
+                                        {col}
+                                      </th>
+                                    ))}
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100 text-slate-700">
+                                  {selectedMed.secaoMonitorizacao.linhas.map((linha) => (
+                                    <tr key={linha[0]}>
+                                      <td className="px-3 py-2 font-semibold text-slate-800">{linha[0]}</td>
+                                      <td className="px-3 py-2 leading-relaxed">{linha[1]}</td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                          {selectedMed.secaoMonitorizacao.rodape && (
+                            <p className="text-[11px] text-indigo-900/80 leading-relaxed">
+                              {selectedMed.secaoMonitorizacao.rodape}
+                            </p>
+                          )}
                         </div>
                       </div>
                     )}
@@ -1131,51 +1322,53 @@ export default function App() {
                           </div>
 
                           {/* AUTOMATIC INFUSION RESULTS SECTION */}
-                          <div className="bg-slate-900 text-white rounded-xl p-4 space-y-3" id="modal_calc_results">
-                            <h4 className="text-[10px] font-extrabold uppercase tracking-widest text-sky-300 border-b border-white/10 pb-1.5 mb-2 block">
-                              📌 Resultados da Infusão (Calculados Automaticamente)
+                          <div className="bg-slate-900 text-white rounded-xl p-4 sm:p-5 space-y-3" id="modal_calc_results">
+                            <h4 className="text-xs font-extrabold uppercase tracking-wider text-sky-300 border-b border-white/10 pb-2 mb-2 block">
+                              Resultados da Infusão (Calculados Automaticamente)
                             </h4>
                             
-                            <div className="grid grid-cols-1 gap-2.5">
+                            <div className="grid grid-cols-1 gap-3">
                               {/* Row 1: BIC */}
-                              <div className="flex justify-between items-center bg-white/5 px-3 py-2 rounded-lg text-xs border border-white/5">
+                              <div className="flex justify-between items-center gap-3 bg-white/5 px-3.5 py-2.5 rounded-lg border border-white/10">
                                 <div>
-                                  <span className="block font-semibold text-emerald-400">Bomba de Infusão (BIC)</span>
-                                  <span className="text-[10px] text-slate-400">Taxa de infusão volumétrica</span>
+                                  <span className="block text-sm font-bold text-emerald-400">Bomba de Infusão (BIC)</span>
+                                  <span className="text-xs text-slate-300">Taxa de infusão volumétrica</span>
                                 </div>
-                                <div className="text-right font-mono">
-                                  <span className="text-base font-black text-white">{calcResults.mlHora}</span>
-                                  <span className="text-[10px] text-slate-300 ml-1 font-bold">mL/h</span>
+                                <div className="text-right font-mono shrink-0">
+                                  <span className="text-lg font-black text-white">
+                                    {calcResults.mlHora.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}
+                                  </span>
+                                  <span className="text-xs text-slate-200 ml-1.5 font-bold">mL/h</span>
                                 </div>
                               </div>
 
                               {/* Row 2: Gotas */}
-                              <div className="flex justify-between items-center bg-white/5 px-3 py-2 rounded-lg text-xs border border-white/5">
+                              <div className="flex justify-between items-center gap-3 bg-white/5 px-3.5 py-2.5 rounded-lg border border-white/10">
                                 <div>
-                                  <span className="block font-semibold text-sky-450">Equipo Macrogotas</span>
-                                  <span className="text-[10px] text-slate-400">Gravitacional (20 gts = 1mL)</span>
+                                  <span className="block text-sm font-bold text-sky-300">Equipo de macrogotas</span>
+                                  <span className="text-xs text-slate-300">Gravitacional (20 gotas = 1 mL)</span>
                                 </div>
-                                <div className="text-right font-mono">
-                                  <span className="text-base font-black text-white">{calcResults.gotasMin}</span>
-                                  <span className="text-[10px] text-slate-300 ml-1 font-bold">gts/min</span>
+                                <div className="text-right font-mono shrink-0">
+                                  <span className="text-lg font-black text-white">{calcResults.gotasMin}</span>
+                                  <span className="text-xs text-slate-200 ml-1.5 font-bold">gotas/min</span>
                                 </div>
                               </div>
 
                               {/* Row 3: Microgotas */}
-                              <div className="flex justify-between items-center bg-white/5 px-3 py-2 rounded-lg text-xs border border-white/5">
+                              <div className="flex justify-between items-center gap-3 bg-white/5 px-3.5 py-2.5 rounded-lg border border-white/10">
                                 <div>
-                                  <span className="block font-semibold text-sky-400">Equipo Microgotas</span>
-                                  <span className="text-[10px] text-slate-400">Gravitacional (60 mcgts = 1mL)</span>
+                                  <span className="block text-sm font-bold text-sky-300">Equipo de microgotas</span>
+                                  <span className="text-xs text-slate-300">Gravitacional (60 microgotas = 1 mL)</span>
                                 </div>
-                                <div className="text-right font-mono">
-                                  <span className="text-base font-black text-white">{calcResults.microgotasMin}</span>
-                                  <span className="text-[10px] text-slate-300 ml-1 font-bold">mcgts/min</span>
+                                <div className="text-right font-mono shrink-0">
+                                  <span className="text-lg font-black text-white">{calcResults.microgotasMin}</span>
+                                  <span className="text-xs text-slate-200 ml-1.5 font-bold">microgotas/min</span>
                                 </div>
                               </div>
                             </div>
 
-                            <div className="text-[9px] text-slate-400 font-mono pt-1 text-center font-bold">
-                              Parâmetro: {calc.volume} mL / {calc.tempoMinutos} min ({(calc.tempoMinutos / 60).toFixed(2)} h)
+                            <div className="text-xs text-slate-300 font-mono pt-1.5 text-center font-semibold">
+                              Parâmetro: {calc.volume} mL / {calc.tempoMinutos} min ({(calc.tempoMinutos / 60).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} h)
                             </div>
                           </div>
                         </motion.div>
@@ -1191,17 +1384,6 @@ export default function App() {
                   <div className="text-[10px] text-slate-500 font-semibold tracking-wider uppercase">
                     ID: {selectedMed.id}
                   </div>
-                  <button
-                    onClick={() => {
-                      setAplicarCalculadora(!aplicarCalculadora);
-                    }}
-                    className={`px-4 py-2 text-white rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                      aplicarCalculadora ? 'bg-indigo-700 hover:bg-indigo-800' : 'bg-blue-600 hover:bg-blue-700'
-                    }`}
-                  >
-                    <Calculator className="w-3.5 h-3.5" />
-                    {aplicarCalculadora ? 'Ocultar Calculadora' : 'Aplicar na Calculadora'}
-                  </button>
                 </div>
 
               </motion.div>
@@ -1232,7 +1414,7 @@ export default function App() {
                   <div className="flex justify-between items-start gap-4">
                     <div>
                       <span className="text-[10px] bg-white/20 backdrop-blur-md px-2.5 py-1 rounded-md font-extrabold tracking-wider uppercase block w-max mb-2">
-                        Administração via Sonda (ISCAL)
+                        Administração via Sonda
                       </span>
                       <h3 className="text-xl sm:text-2xl font-black tracking-tight uppercase leading-snug">
                         {selectedSondaMed.ativo}
@@ -1254,12 +1436,14 @@ export default function App() {
                 <div className="p-6 space-y-5">
                   
                   {/* Nome Comercial Box */}
-                  <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100">
-                    <span className="text-[11px] font-bold text-blue-600 uppercase tracking-wider block mb-1">
-                      Nomes Comerciais de Referência
-                    </span>
-                    <p className="text-slate-800 font-bold text-sm">{selectedSondaMed.comercial}</p>
-                  </div>
+                  {selectedSondaMed.comercial && selectedSondaMed.comercial !== '-' && (
+                    <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100">
+                      <span className="text-[11px] font-bold text-blue-600 uppercase tracking-wider block mb-1">
+                        Nomes Comerciais de Referência
+                      </span>
+                      <p className="text-slate-800 font-bold text-sm">{selectedSondaMed.comercial}</p>
+                    </div>
+                  )}
 
                   <div className="space-y-4">
                     
@@ -1285,11 +1469,15 @@ export default function App() {
                     {selectedSondaMed.preparoComprimido !== 'X' && (
                       <div className="grid grid-cols-12 gap-2 text-sm leading-relaxed border-t border-slate-100 pt-3">
                         <div className="col-span-1 flex justify-center text-slate-400 mt-0.5">
-                          <Pill className="w-5 h-5 text-indigo-500 hover:scale-110 transition-transform" />
+                          {selectedSondaMed.sonda === 'Não' ? (
+                            <AlertTriangle className="w-5 h-5 text-rose-500" />
+                          ) : (
+                            <Pill className="w-5 h-5 text-indigo-500 hover:scale-110 transition-transform" />
+                          )}
                         </div>
                         <div className="col-span-11">
                           <span className="font-bold text-slate-800 block text-xs uppercase tracking-wider">
-                            Preparo de Comprimidos
+                            {selectedSondaMed.sonda === 'Não' ? 'Motivo da Contraindicação / Orientação' : 'Preparo de Comprimidos'}
                           </span>
                           <p className="text-slate-600 text-[13px] mt-0.5 font-medium leading-relaxed">
                             {selectedSondaMed.preparoComprimido}
@@ -1302,11 +1490,15 @@ export default function App() {
                     {selectedSondaMed.preparoLiquido !== 'X' && (
                       <div className="grid grid-cols-12 gap-2 text-sm leading-relaxed border-t border-slate-100 pt-3">
                         <div className="col-span-1 flex justify-center text-slate-400 mt-0.5">
-                          <FlaskConical className="w-5 h-5 text-sky-500" />
+                          {selectedSondaMed.sonda === 'Não' ? (
+                            <AlertTriangle className="w-5 h-5 text-rose-500" />
+                          ) : (
+                            <FlaskConical className="w-5 h-5 text-sky-500" />
+                          )}
                         </div>
                         <div className="col-span-11">
                           <span className="font-bold text-slate-800 block text-xs uppercase tracking-wider">
-                            Preparo de Líquidos / Suspensões
+                            {selectedSondaMed.sonda === 'Não' ? 'Motivo da Contraindicação / Orientação' : 'Preparo de Líquidos / Suspensões'}
                           </span>
                           <p className="text-slate-600 text-[13px] mt-0.5 font-medium leading-relaxed">
                             {selectedSondaMed.preparoLiquido}
@@ -1332,19 +1524,6 @@ export default function App() {
                       </div>
                     )}
 
-                  </div>
-
-                  {/* Safety Card Section */}
-                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-150 text-xs leading-relaxed text-slate-700">
-                    <div className="flex items-center gap-1.5 font-extrabold text-slate-800 uppercase tracking-wider mb-1">
-                      <ShieldAlert className="w-4 h-4 text-slate-700" />
-                      Protocolo Geral de Segurança (ISCAL)
-                    </div>
-                    <ul className="list-disc list-inside space-y-1 pl-1 font-medium text-slate-600">
-                      <li>Triturar individualmente no copo de dose (nunca misturar antes).</li>
-                      <li>Fazer flush de 20mL de água destilada para limpar a sonda antes e depois de administrar.</li>
-                      <li>Sugerir suspender a nutrição enteral se houver risco de interação física.</li>
-                    </ul>
                   </div>
 
                 </div>
@@ -1400,10 +1579,10 @@ export default function App() {
 
                 <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 w-full mb-6 text-left">
                   <span className="text-[10px] font-extrabold text-[#0c3366] uppercase tracking-wider block mb-1.5 flex items-center gap-1">
-                    <span>🔄</span> Plano de Desenvolvimento ISCAL
+                    <span>🔄</span> Plano de Desenvolvimento
                   </span>
                   <p className="text-xs text-slate-600 leading-normal">
-                    Este software está sendo atualizado em conformidade com as diretrizes de farmácia clínica do ISCAL. Este módulo estará disponível no próximo lote de implantação hospitalar local.
+                    Este software está sendo atualizado em conformidade com as diretrizes de farmácia clínica. Este módulo estará disponível no próximo lote de implantação hospitalar local.
                   </p>
                 </div>
 

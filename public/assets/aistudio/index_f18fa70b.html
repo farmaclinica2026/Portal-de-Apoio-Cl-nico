@@ -1,0 +1,85 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TEP agudo • Calculadora de gravidade</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f6f6;color:#143344;font:15px/1.5 system-ui}main{max-width:1100px;margin:auto;padding:26px 18px}header,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+strong,small,a{color:#086e69}small{font-weight:750;letter-spacing:1.4px}h1{font-size:clamp(28px,4vw,40px);letter-spacing:-1.4px;margin:10px 0 0}p{margin:6px 0 14px}h2{font-size:18px;margin:0 0 15px}section,article{background:white;border:1px solid #d7e4e5;border-radius:18px;padding:20px;margin-bottom:15px}
+.grid,form{display:grid;grid-template-columns:1fr 1fr;gap:14px}form{grid-template-columns:1.6fr 1fr;align-items:start;margin-top:20px}label{font-size:14px;font-weight:600;display:flex;flex-direction:column;justify-content:end;min-width:0}
+input,select,button{padding:10px;border-radius:9px;border:1px solid #b8cccf;background:white;color:inherit;font:inherit;font-size:16px;min-height:45px;width:100%;margin-top:5px}button{width:auto;cursor:pointer;font-size:14px;font-weight:650;color:#086e69}button:hover{background:#dcf4ef}button.primary{background:#006e68;color:white}input:invalid{border-color:#ad3217}aside{position:sticky;top:12px}article{background:#103948;color:white}article small{color:#93e6d8}b.score{font-size:32px;display:block}article .grid{margin:16px 0;border-block:1px solid #43616e;padding:15px 0}summary{cursor:pointer;font-weight:650}details{margin-top:12px;font-size:14px}details p{margin-top:10px}#warning:not(:empty),#demo:not(:empty){background:#ffedcc;color:#783600;padding:12px;border-radius:9px;margin:10px 0}#demo:not(:empty){position:sticky;top:0;z-index:2}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:5px 2px;border-bottom:1px solid #dde6e6;text-align:right}td:first-child,th:first-child{text-align:left}footer{font-size:13px}#extra label,section>label{margin-bottom:12px}progress{width:100%;accent-color:#05776f;height:8px}
+@media(max-width:760px){form{display:block}aside{position:static}section,article{padding:15px}.grid{gap:10px}main{padding:14px}input,select{padding:8px}}
+@media print{button,progress{display:none}aside,#demo{position:static!important}form{display:block}article{color:black;background:white}section,article{break-inside:avoid}}
+</style>
+<main><header><small>TEP &nbsp; / &nbsp; AHA • ACC 2026</small><div><button id="sample">Usar exemplo</button> <button id="clear">Limpar</button></div></header>
+<h1>Gravidade do TEP agudo</h1><p>Adultos com tromboembolismo pulmonar confirmado. Protótipo educacional sem validação clínica.</p>
+<div id="demo"></div>
+<form autocomplete="off"><div>
+<section><h2><strong>01</strong> &nbsp; Situação clínica</h2>
+<label>Estado avaliado pela equipe<select id="state"><option value="">Selecione a avaliação</option><option value="stable">Sintomático sem critérios D ou E</option><option value="A">Incidental e assintomático, sem D ou E</option><option value="D1">Hipotensão transitória sem hipoperfusão</option><option value="D2">Choque normotensivo avaliado pela equipe</option><option value="E1">Choque com hipotensão recorrente ou persistente</option><option value="E2">Choque refratário ou parada cardíaca</option></select></label>
+<details><summary>Como reconhecer instabilidade?</summary><p>D1 envolve PAS abaixo de 90 mmHg ou queda superior a 40 mmHg por menos de 15 minutos ou com resposta a fluidos IV, sem hipoperfusão. Em D2, procure hipoperfusão mesmo com pressão preservada ou recuperada após hipotensão transitória. Lactato acima de 2 mmol/L, lesão renal aguda, diurese abaixo de 0,5 mL/kg/h ou alteração mental exigem avaliação da causa. Um achado isolado não confirma choque por TEP.</p><p>E1 e E2 referem-se a choque cardiogênico ou, em E2, também parada cardíaca. Em caso de instabilidade, priorize atendimento imediato.</p></details></section>
+<section><h2><strong>02</strong> &nbsp; Dados para os escores</h2><div class="grid" id="fields"></div></section>
+<section><h2><strong>03</strong> &nbsp; Imagem e respiração</h2><div id="extra"></div>
+<details><summary>Critérios do modificador R</summary><p>C recebe R se houver saturação abaixo de 90%, FR de pelo menos 30 irpm ou necessidade de O₂ suplementar. Em D, considere cânula nasal acima de 6 L/min ou máscara não reinalante. Em E, considere insuficiência respiratória hipoxêmica ou ventilatória.</p></details></section>
+<div class="bar"><button class="primary" type="button" onclick="document.querySelector('aside').scrollIntoView()">Ver resultado</button><button type="button" onclick="window.print()">Imprimir / PDF</button></div></div>
+<aside><article aria-live="polite"><small>CLASSIFICAÇÃO ORIENTATIVA</small><b class="score" id="cat">—</b><div id="why"></div><div class="grid"><div>PESI<b id="pes" class="score"></b><span id="pc"></span></div><div>sPESI<b id="simp" class="score"></b><span id="sc"></span></div></div><div id="warning"></div>Não use o resultado isolado para decidir alta ou tratamento.</article>
+<section><h2>Memória de cálculo</h2><div id="count"></div><progress max="11" value="0"></progress><table><thead><tr><th>Critério</th><th>PESI</th><th>sPESI</th></tr></thead><tbody id="rows"></tbody></table>
+<details><summary>Como interpretar os pontos?</summary><p>PESI em classes de risco crescente de mortalidade em 30 dias. I até 65, II de 66 a 85, III de 86 a 105, IV de 106 a 125 e V a partir de 126. No sPESI, zero indica baixo risco e 1 ou mais indica risco elevado. Doença pulmonar crônica e insuficiência cardíaca juntas valem apenas 1 no sPESI. Os escores são independentes.</p></details></section></aside></form>
+<footer><p>Os dados ficam nesta página durante o uso. Evite informações identificáveis. Revise os resultados com a equipe responsável.</p>
+<a href="https://doi.org/10.1161/CIR.0000000000001415" target="_blank" rel="noopener noreferrer">Creager et al. Circulation, 2026</a> · Figura 2, seção 3.2 e Tabela 6 · Versão 1.0</footer></main>
+<script>
+const $=id=>document.getElementById(id), put=(id,v)=>$(id).textContent=v;
+const yn=['Não','Sim'];
+const fields=[
+ ['age','Idade (anos)',18,125],['male','Sexo masculino',yn],['cancer','Histórico de câncer',yn],['hf','Insuficiência cardíaca prévia',yn],['lung','Doença pulmonar crônica',yn],['ams','Estado mental alterado',yn],
+ ['hr','FC (bpm)',1,350],['bp','PAS (mmHg)',1,350],['rr','FR (irpm)',1,120],['sat','Saturação de O₂ (%)',1,100],['temp','Temperatura (°C)',20,46]];
+const extra=[['site','Localização do TEP',['Apenas subsegmentar','Segmentar ou mais proximal']],['rv','Ventrículo direito na TC ou no eco',['Normal','Alterado']],['bio','Troponina e/ou BNP ou NT-proBNP',['Avaliação normal','Ao menos um elevado']],['o2','Necessita de O₂ suplementar?',yn],['dr','Em D, cânula nasal > 6 L/min ou máscara não reinalante?',yn],['er','Em E, insuficiência respiratória hipoxêmica ou ventilatória?',yn]];
+for(const [id,name,opt,max] of [...fields,...extra]){
+ const label=document.createElement('label');label.textContent=name;
+ const el=document.createElement(max?'input':'select');el.id=id;
+ if(max){Object.assign(el,{type:'number',min:opt,max,step:id==='temp'?'any':1,placeholder:'—',inputMode:id==='temp'?'decimal':'numeric'})}
+ else {el.add(new Option('Não informado',''));opt.forEach((x,i)=>el.add(new Option(x,i)))}
+ label.append(el);$(extra.some(x=>x[0]===id)?'extra':'fields').append(label);
+}
+function update(){
+ const x={},invalid=[];
+ for(const [id,name] of [...fields,...extra]){
+ const e=$(id);if(!e.validity.valid)invalid.push(name);
+ x[id]=e.value===''||!e.validity.valid?null:Number(e.value)}
+ const {age,male,cancer,hf,lung,ams,hr,bp,rr,sat,temp,rv,bio,site,o2,dr,er}=x;
+ const point=(v,test,n=1)=>v===null?null:test(v)?n:0;
+ const lungHeart=hf||lung?1:hf===0&&lung===0?0:null;
+ const data=[
+ ['Idade',age,point(age,v=>v>80)],['Sexo masculino',point(male,Boolean,10)],['Câncer',point(cancer,Boolean,30),cancer],
+ ['Insuf. cardíaca',point(hf,Boolean,10)],['Doença pulmonar',point(lung,Boolean,10)],['Cardíaca ou pulmonar',undefined,lungHeart],
+ ['FC ≥ 110',point(hr,v=>v>=110,20),point(hr,v=>v>=110)],['PAS < 100',point(bp,v=>v<100,30),point(bp,v=>v<100)],
+ ['FR ≥ 30',point(rr,v=>v>=30,20)],['Temp. < 36 °C',point(temp,v=>v<36,20)],['Alteração mental',point(ams,Boolean,60)],['Sat. < 90%',point(sat,v=>v<90,20),point(sat,v=>v<90)]];
+ $('rows').innerHTML=data.map(([n,p,s])=>'<tr>'+[n,p,s].map(v=>'<td>'+(v===undefined?'—':v===null?'?':v)+'</td>').join('')+'</tr>').join('');
+ const total=i=>data.reduce((a,r)=>a===null||r[i]===null?null:a+(r[i]||0),0);
+ const p=total(1),s=total(2),num=fields.filter(([id])=>x[id]!==null).length;
+ put('count',num+' de 11 campos preenchidos');document.querySelector('progress').value=num;
+ put('pes',p??'—');put('simp',s??'—');put('pc',p===null?'Incompleto':'Classe '+['I','II','III','IV','V'][[65,85,105,125,Infinity].findIndex(t=>p<=t)]);
+ put('sc',s===null?'Incompleto':s?'Risco elevado':'Baixo risco');
+ const state=$('state').value;
+ let cat='Pendente',why='Informe a situação clínica.',warn=invalid.length?'Revise os valores inválidos em '+invalid.join(', ')+'. ':'';
+ if(/^D|^E/.test(state)){
+ const r=state[0]==='D'?dr:er;
+ cat=state+(r?'R':'');why=r===null?'Modificador R pendente.':'Categoria segundo a avaliação clínica informada.';
+ warn+='Possível emergência. Priorize avaliação imediata, independentemente dos escores.';
+ }else if(bp!==null&&bp<90||dr||er){
+ warn+='Reavalie imediatamente a possibilidade de D ou E.';why='Confira a estabilidade e o suporte respiratório.';
+ }else if(invalid.length){why='Corrija os campos destacados.'}
+ else if(state==='A'){cat='A';why='TEP incidental e assintomático conforme avaliação informada.'}
+ else if(state==='stable'){
+ if(p===null||s===null)why='Complete os dados dos dois escores para comparar os resultados.';
+ else if((p>85)!==(s>0)){why='PESI e sPESI discordam quanto ao risco. Revise com a equipe.'}
+ else if(!s){cat=site===null?'B':site?'B2':'B1';why=site===null?'Informe a localização do TEP.':'Escore baixo. '+$('site').selectedOptions[0].text;
+ if(rv||bio||o2||rr>=30){cat='Revisar';why='Escore baixo com achados adicionais. Reavalie a gravidade com a equipe.'}}
+ else {const sub=rv===null||bio===null?'':' '+(1+rv+bio);
+ const r=sat<90||rr>=30||o2===1;
+ cat='C'+sub.trim()+(r&&sub?'R':'');
+ why=(sub?['VD e biomarcadores normais.','Alteração em um dos dois componentes.','VD e biomarcadores alterados.'][rv+bio]:'Falta avaliar VD ou biomarcadores. ')+(r?' Critério respiratório presente.':o2===null?' Modificador R pendente.':' Sem critério R informado.')}
+ }
+ put('cat',cat);put('why',why);put('warning',warn);
+}
+const form=document.querySelector('form');form.oninput=update;form.onsubmit=e=>e.preventDefault();
+$('sample').onclick=()=>{form.reset();Object.entries({age:69,male:1,cancer:0,hf:0,lung:1,ams:0,hr:120,bp:115,rr:32,sat:88,temp:36.5,state:'stable',rv:1,bio:1,o2:1,dr:0,er:0}).forEach(([k,v])=>$(k).value=v);put('demo','Simulação ativa • Limpe antes de iniciar outra avaliação.');update()};
+$('clear').onclick=()=>{form.reset();put('demo','');update()};update();
+</script></html>

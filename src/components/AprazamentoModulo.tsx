@@ -1063,7 +1063,7 @@ export default function AprazamentoModulo({ onBackToHome, embedded = false }: Ap
           <div className="space-y-1 text-left">
             <p className="text-[10px] uppercase font-bold tracking-wider text-slate-400 leading-none">Aviso Regulatório e Legal</p>
             <p className="text-[10.5px] leading-relaxed text-slate-500 font-medium">
-              ESTA FERRAMENTA FUNCIONA COMO UM DIRETÓRIO AUXILIAR DE ROTEAMENTO. A DECISÃO CLÍNICA FINAL DE APAZAMENTO E APLICAÇÃO PRESCREVE SOB A RESPONSABILIDADE DOS FISIOTERAPEUTAS, FARMACÊUTICOS, ENFERMEIROS OU MÉDICOS PLANTONISTAS, BASEADO NAS DIRETRIZES DE SEGURANÇA GERAIS DA ISCAL.
+              ESTA FERRAMENTA FUNCIONA COMO UM DIRETÓRIO AUXILIAR DE ROTEAMENTO. A DECISÃO CLÍNICA FINAL DE APAZAMENTO E APLICAÇÃO PRESCREVE SOB A RESPONSABILIDADE DOS FISIOTERAPEUTAS, FARMACÊUTICOS, ENFERMEIROS OU MÉDICOS PLANTONISTAS, BASEADO NAS DIRETRIZES GERAIS DE SEGURANÇA CLÍNICA.
             </p>
           </div>
         </div>

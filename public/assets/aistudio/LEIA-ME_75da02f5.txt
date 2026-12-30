@@ -1,0 +1,15 @@
+TEP AGUDO | Projeto web editável 1.0
+
+1. Extraia o ZIP. Abra index.html no Chrome ou Edge. Funciona sem internet.
+2. Clique em Usar exemplo. Confira PESI 149 (V), sPESI 3 e categoria C3R. Clique em Limpar.
+3. Para adaptar, edite index.html em um editor de código. O CSS controla a aparência. Os campos ficam em fields e extra. A função update calcula os pontos e apresenta a categoria. Para integrar em outro projeto, use uma página separada ou isole o CSS e o JavaScript.
+4. Para testar a lógica, execute node teste.cjs na pasta com Node.js 18 ou posterior. O teste simula o formulário e não avalia renderização ou desempenho clínico. Para hospedagem estática, basta index.html. Não há servidor, cadastro, armazenamento persistente ou envio de dados clínicos pelo código. Proteja cópias impressas ou exportadas.
+
+Escopo e decisões do protótipo
+Apenas TEP agudo confirmado em adultos. Não diagnostica TEP nem recomenda tratamento. O profissional avalia a situação clínica e identifica D ou E. A ferramenta não detecta choque automaticamente. Reavalie diante de mudanças clínicas. Não aguarde o cálculo em emergências.
+Para B/C, a ferramenta exige ambos os escores completos e concordantes como escolha conservadora de projeto. A diretriz admite escores alternativos. Discrepâncias ou achados adicionais em baixo risco ficam para revisão. Interrogações indicam dados faltantes e traços indicam itens não aplicáveis na tabela. Limites de entrada são verificações técnicas, não pontos de corte clínicos.
+Antes do uso assistencial, valide com a equipe clínica local, teste em dispositivos reais e revise o fluxo institucional, a privacidade e os requisitos regulatórios.
+
+Referência
+Creager et al. Circulation 2026. Figura 2, seção 3.2 e Tabela 6.
+https://doi.org/10.1161/CIR.0000000000001415
